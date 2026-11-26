@@ -1,0 +1,51 @@
+<main class="page">
+  <div class="page-title">
+    <div>
+      <h1>Calendar</h1>
+      <p>Who is off in your team.</p>
+    </div>
+    <div class="month">
+      <button mat-stroked-button type="button" (click)="move(-1)">Previous</button>
+      <h2 aria-live="polite">{{ month() + '-01' | date: 'MMMM y' }}</h2>
+      <button mat-stroked-button type="button" (click)="move(1)">Next</button>
+    </div>
+  </div>
+
+  <section class="panel-box month-box" aria-label="Month">
+    @if (state() === 'success') {
+      <div class="grid names" aria-hidden="true">
+        @for (name of weekdays; track name) {
+          <span>{{ name }}</span>
+        }
+      </div>
+      <ol class="grid">
+        @for (day of days(); track day.date) {
+          <li
+            class="day"
+            [class.off]="day.weekend"
+            [class.holiday]="day.holiday"
+            [class.busy]="day.people.length > 0 || day.holiday"
+            [style.grid-column-start]="$first ? firstColumn() : null"
+          >
+            <time [attr.datetime]="day.date">
+              {{ day.date | date: 'd' }}
+              <span class="long">{{ day.date | date: 'MMM, EEEE' }}</span>
+            </time>
+            @if (day.holiday) {
+              <span>{{ day.holiday }}</span>
+            }
+            @for (person of day.people; track $index) {
+              <span class="person">{{ person }}</span>
+            }
+          </li>
+        }
+      </ol>
+    }
+    <app-list-state
+      [state]="state()"
+      [empty]="calendar().leave.length === 0"
+      emptyText="Nobody is off this month"
+      (retry)="load()"
+    />
+  </section>
+</main>

@@ -1,0 +1,124 @@
+<main class="page">
+  <div class="page-title"><h1>Apply for leave</h1></div>
+
+  <div class="columns">
+    <form class="panel-box form-card" [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field>
+        <mat-label>Leave type</mat-label>
+        <mat-select formControlName="leave_type">
+          <mat-option value="ANNUAL">Annual</mat-option>
+          <mat-option value="SICK">Sick</mat-option>
+          <mat-option value="CASUAL">Casual</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="dates">
+        <mat-form-field>
+          <mat-label>Start date</mat-label>
+          <input matInput type="date" formControlName="start_date" />
+          <mat-error>Choose a start date</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>End date</mat-label>
+          <input matInput type="date" formControlName="end_date" />
+          <mat-error>Choose an end date</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field>
+        <mat-label>Day part</mat-label>
+        <mat-select formControlName="day_part">
+          <mat-option value="FULL">Full day</mat-option>
+          <mat-option value="MORNING">Morning</mat-option>
+          <mat-option value="AFTERNOON">Afternoon</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      @if (days() === 0) {
+        <p class="error-text">These dates have no working days.</p>
+      } @else if (days() !== null) {
+        <p class="days-text">
+          Working days used: <strong>{{ days() }}</strong>
+        </p>
+      }
+
+      @if (form.errors?.['dates']) {
+        <p class="error-text" role="alert">{{ form.errors?.['dates'] }}</p>
+      }
+
+      <mat-form-field>
+        <mat-label>Reason</mat-label>
+        <textarea #reasonBox matInput rows="3" formControlName="reason"></textarea>
+        <mat-error>Write 3 to 200 characters</mat-error>
+      </mat-form-field>
+
+      @if (serverError()) {
+        <p class="error-text" role="alert">{{ serverError() }}</p>
+      }
+
+      <div class="form-buttons">
+        <button mat-flat-button type="submit" [disabled]="sending()">Submit</button>
+        <a mat-button routerLink="/leave">Back</a>
+      </div>
+    </form>
+
+    <div class="side">
+      <section class="panel-box form-card holidays" aria-label="Upcoming holidays">
+        <h2>Upcoming holidays</h2>
+        <small>Weekends and holidays are not counted as leave.</small>
+        @for (holiday of holidays(); track holiday.day) {
+          <div class="holiday">
+            <div class="date-box">
+              <strong>{{ holiday.day | date: 'd' }}</strong>
+              {{ holiday.day | date: 'MMM' }}
+            </div>
+            <div>
+              {{ holiday.name }}
+              <small>{{ holiday.day | date: 'EEEE, y' }}</small>
+            </div>
+          </div>
+        }
+        <app-list-state
+          [state]="holidayState()"
+          [empty]="holidays().length === 0"
+          emptyText="No holidays saved yet"
+          (retry)="loadHolidays()"
+        />
+      </section>
+
+      <section class="panel-box form-card holidays" aria-label="Long weekends">
+        <h2>Long weekends</h2>
+        <small>Take a day or two next to a holiday.</small>
+        @for (item of longWeekends(); track item.leave_start) {
+          <div class="long-weekend">
+            <div class="offer">
+              {{ item.days_off }} days off for
+              {{ item.leave_days === 1 ? '1 day' : item.leave_days + ' days' }} of leave
+            </div>
+            <span>
+              {{ item.off_start | date: 'EEE d MMM' }} to {{ item.off_end | date: 'EEE d MMM y' }}
+            </span>
+            <small>{{ item.holidays.join(', ') }}</small>
+            <button
+              mat-stroked-button
+              type="button"
+              [attr.aria-label]="
+                'Use these dates, leave from ' + (item.leave_start | date: 'd MMM y')
+              "
+              (click)="useDates(item); reasonBox.focus()"
+            >
+              Use these dates
+            </button>
+          </div>
+        }
+        <app-list-state
+          [state]="weekendState()"
+          [empty]="longWeekends().length === 0"
+          emptyText="No long weekends found"
+          (retry)="loadLongWeekends()"
+        />
+      </section>
+    </div>
+  </div>
+</main>

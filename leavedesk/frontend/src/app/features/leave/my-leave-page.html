@@ -1,0 +1,128 @@
+<main class="page">
+  <div class="page-title">
+    <div>
+      <h1>My leave</h1>
+      @if (store.balanceState() === 'success') {
+        <p>
+          Total days left: <strong>{{ store.totalDaysLeft() }}</strong>
+        </p>
+      }
+    </div>
+    <a mat-flat-button routerLink="/leave/apply">Apply for leave</a>
+  </div>
+
+  <app-coming-up />
+
+  <section aria-label="Leave balance">
+    <div class="cards">
+      @for (balance of store.balances(); track balance.leave_type) {
+        <div class="panel-box card" [attr.data-type]="balance.leave_type">
+          <span>{{ balance.leave_type | titlecase }}</span>
+          <div class="days">
+            <strong class="left">{{ balance.remaining }}</strong> days left
+          </div>
+          <progress
+            [value]="balance.remaining"
+            [max]="balance.entitled"
+            [attr.aria-label]="(balance.leave_type | titlecase) + ' leave left'"
+          ></progress>
+          <small>{{ balance.used }} used of {{ balance.entitled }}</small>
+        </div>
+      }
+    </div>
+    <app-list-state
+      [state]="store.balanceState()"
+      [empty]="store.balances().length === 0"
+      emptyText="No leave types yet"
+      (retry)="store.loadBalances()"
+    />
+  </section>
+
+  <section class="panel-box table-box" aria-label="Requests">
+    <div class="table-title">
+      <h2>Requests</h2>
+      <mat-form-field class="filter">
+        <mat-label>Status</mat-label>
+        <mat-select [value]="store.status()" (valueChange)="store.setStatus($event)">
+          <mat-option value="">All</mat-option>
+          <mat-option value="PENDING">Pending</mat-option>
+          <mat-option value="APPROVED">Approved</mat-option>
+          <mat-option value="REJECTED">Rejected</mat-option>
+          <mat-option value="CANCELLED">Cancelled</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (store.state() === 'success' && store.requests().length > 0) {
+      <table mat-table [dataSource]="store.requests()" aria-label="My requests">
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell data-label="Type" *matCellDef="let row">{{ row.leave_type | titlecase }}</td>
+        </ng-container>
+        <ng-container matColumnDef="dates">
+          <th mat-header-cell *matHeaderCellDef>Dates</th>
+          <td mat-cell data-label="Dates" *matCellDef="let row">
+            {{ row | leaveDates }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="days">
+          <th mat-header-cell *matHeaderCellDef>Days</th>
+          <td mat-cell data-label="Days" *matCellDef="let row">{{ row.days }}</td>
+        </ng-container>
+        <ng-container matColumnDef="reason">
+          <th mat-header-cell *matHeaderCellDef>Reason</th>
+          <td mat-cell data-label="Reason" *matCellDef="let row">
+            {{ row.reason }}
+            @if (row.status === 'REJECTED') {
+              <div class="note">Manager: {{ row.decision_note }}</div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell data-label="Status" *matCellDef="let row">
+            <app-status-label [status]="row.status" />
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell data-label="Action" *matCellDef="let row">
+            <div class="buttons">
+              @if (row.status === 'PENDING') {
+                <button mat-stroked-button type="button" (click)="cancel(row)">Cancel</button>
+              }
+              @if (row.status === 'APPROVED') {
+                <button mat-stroked-button type="button" (click)="addToCalendar(row)">
+                  Add to calendar
+                </button>
+              }
+              <button mat-button type="button" (click)="showHistory(row)">History</button>
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    }
+    <app-list-state
+      [state]="store.state()"
+      [empty]="store.requests().length === 0"
+      emptyText="No requests found"
+      (retry)="store.loadRequests()"
+    />
+
+    <div class="pages">
+      <button
+        mat-button
+        type="button"
+        [disabled]="!store.hasPrevious()"
+        (click)="store.previousPage()"
+      >
+        Previous
+      </button>
+      <button mat-button type="button" [disabled]="!store.hasNext()" (click)="store.nextPage()">
+        Next
+      </button>
+    </div>
+  </section>
+</main>

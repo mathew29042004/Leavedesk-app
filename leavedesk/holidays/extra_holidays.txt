@@ -1,0 +1,4 @@
+# Company holidays, one per line: date and name.
+#   2027-01-15 Pongal
+# A minus removes a day that Google has but the company does not give:
+#   -2027-03-26

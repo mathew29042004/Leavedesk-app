@@ -1,0 +1,47 @@
+button {
+  --mat-icon-button-icon-color: white;
+  --mat-icon-button-state-layer-color: white;
+}
+
+.bell {
+  --mat-badge-background-color: var(--marigold);
+  --mat-badge-text-color: var(--teal-dark);
+  display: block;
+  height: 24px;
+}
+
+.panel {
+  padding: 8px 16px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+ul {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+li small {
+  display: block;
+  color: var(--grey-text);
+}
+
+.unread {
+  font-weight: bold;
+  color: var(--teal);
+}
+
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

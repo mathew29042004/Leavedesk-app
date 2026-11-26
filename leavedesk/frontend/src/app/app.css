@@ -1,0 +1,95 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+  padding: 0 24px;
+  background: var(--brand);
+  color: white;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  align-self: stretch;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 3px solid transparent;
+  color: white;
+  text-decoration: none;
+}
+
+.tab:hover {
+  background: var(--brand-dark);
+}
+
+.active {
+  border-bottom-color: var(--marigold);
+  font-weight: bold;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.log-out {
+  padding: 8px 14px;
+  border: 1px solid white;
+  border-radius: 20px;
+  background: none;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.theme {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.theme:hover,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: -2px;
+}
+
+/* the menu goes to a second line on a phone */
+@media (max-width: 600px) {
+  header {
+    padding: 0 16px;
+  }
+
+  nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .name {
+    display: none;
+  }
+}

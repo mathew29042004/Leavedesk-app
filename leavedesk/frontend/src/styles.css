@@ -1,0 +1,192 @@
+:root {
+  --teal: #0f4c5c;
+  --teal-dark: #0a3641;
+  --teal-light: #e1eef0;
+  --marigold: #e2a12b;
+  --rose: #b4485a;
+  --page: #f1f5f5;
+  --line: #d5dfe0;
+  --text: #1c2b2f;
+  --grey-text: #55676b;
+  --outline: #7c8d90;
+  --brand: #0f4c5c;
+  --brand-dark: #0a3641;
+  --on-teal: white;
+  --card: white;
+  --error: #a3262a;
+  --warm: #fbf0d9;
+  --warm-text: #5c3d00;
+  --week-line: #5d8994;
+  --pending: #fbf0d9;
+  --pending-text: #5c3d00;
+  --approved: #d9efe2;
+  --approved-text: #0d4a2b;
+  --rejected: #f7dfe3;
+  --rejected-text: #7a1f30;
+  --cancelled: #e6ebec;
+  --cancelled-text: #3c4a4d;
+
+  /* the same colours for the Material parts */
+  --mat-sys-primary: var(--teal);
+  --mat-sys-primary-container: var(--teal-light);
+  --mat-sys-on-primary-container: var(--teal-dark);
+  --mat-sys-secondary-container: var(--teal-light);
+  --mat-sys-on-secondary-container: var(--teal-dark);
+  --field: #e8eff0;
+  --mat-sys-on-primary: var(--on-teal);
+  --mat-sys-surface: var(--card);
+  --mat-sys-surface-container: var(--card);
+  --mat-sys-surface-container-low: var(--card);
+  --mat-sys-surface-container-high: var(--card);
+  --mat-sys-surface-container-highest: var(--field);
+  --mat-sys-surface-variant: var(--field);
+  --mat-sys-surface-tint: var(--teal);
+  --mat-sys-inverse-surface: var(--teal-dark);
+  --mat-sys-inverse-primary: var(--marigold);
+  --mat-table-row-item-outline-color: var(--line);
+  --mat-sys-on-surface: var(--text);
+  --mat-sys-on-surface-variant: var(--grey-text);
+  --mat-sys-outline: var(--outline);
+  --mat-sys-outline-variant: var(--line);
+}
+
+/* the same names with dark values, switched on by the button in the top bar */
+html.dark {
+  color-scheme: dark;
+  --teal: #7cc4d2;
+  --teal-dark: #0a3641;
+  --teal-light: #1f3b41;
+  --rose: #e08593;
+  --page: #121a1c;
+  --line: #2e3d40;
+  --text: #e3ecee;
+  --grey-text: #9fb2b6;
+  --outline: #6f8487;
+  --brand: #0b3a46;
+  --brand-dark: #072a33;
+  --on-teal: #062a33;
+  --card: #1a2427;
+  --field: #243336;
+  --error: #ff9b9b;
+  --warm: #43361a;
+  --warm-text: #f3d9a4;
+  --pending: #43361a;
+  --pending-text: #f3d9a4;
+  --approved: #1d3d2c;
+  --approved-text: #a8e0bf;
+  --rejected: #47252c;
+  --rejected-text: #f2b5c0;
+  --cancelled: #2b3638;
+  --cancelled-text: #c2cfd1;
+  --mat-sys-on-primary-container: var(--text);
+  --mat-sys-on-secondary-container: var(--text);
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, Arial, sans-serif;
+  background: var(--page);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.page-title p {
+  margin: 4px 0 0;
+  color: var(--grey-text);
+}
+
+.panel-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.table-box {
+  overflow: hidden;
+}
+
+.table-box table {
+  width: 100%;
+}
+
+.table-box td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.error-text {
+  margin: 0;
+  color: var(--error);
+}
+
+/* on a phone each table row becomes a card */
+@media (max-width: 700px) {
+  .table-box thead {
+    display: none;
+  }
+
+  .table-box tr.mat-mdc-row {
+    display: block;
+    height: auto;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table-box td.mat-mdc-cell {
+    display: block;
+    position: relative;
+    padding: 4px 0 4px 92px;
+    border: 0;
+  }
+
+  .table-box td.mat-mdc-cell:empty {
+    display: none;
+  }
+
+  .table-box td.mat-mdc-cell::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    color: var(--grey-text);
+  }
+}

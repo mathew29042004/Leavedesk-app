@@ -1,0 +1,30 @@
+@if (auth.user(); as user) {
+  <header>
+    <a class="brand" routerLink="/leave">
+      <img src="favicon.svg" alt="" width="28" height="28" />
+      LeaveDesk
+    </a>
+    <nav aria-label="Main">
+      <a class="tab" routerLink="/leave" routerLinkActive="active">My leave</a>
+      @if (auth.isManager()) {
+        <a class="tab" routerLink="/approvals" routerLinkActive="active">Approvals</a>
+        <a class="tab" routerLink="/calendar" routerLinkActive="active">Calendar</a>
+      }
+    </nav>
+    <div class="right">
+      <button
+        class="theme"
+        type="button"
+        [attr.aria-pressed]="theme.dark()"
+        aria-label="Dark mode"
+        (click)="theme.toggle()"
+      >
+        {{ theme.dark() ? '☀' : '☾' }}
+      </button>
+      <app-notification-bell />
+      <span class="name">{{ user.name }}</span>
+      <button class="log-out" type="button" (click)="logout()">Log out</button>
+    </div>
+  </header>
+}
+<router-outlet />

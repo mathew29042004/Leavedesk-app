@@ -1,0 +1,86 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.card {
+  --type-color: var(--teal);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+}
+
+.card[data-type='SICK'] {
+  --type-color: var(--rose);
+}
+
+.card[data-type='CASUAL'] {
+  --type-color: var(--marigold);
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--type-color);
+}
+
+.left {
+  font-size: 38px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.days {
+  color: var(--grey-text);
+}
+
+.card small,
+.note {
+  font-size: 13px;
+  color: var(--grey-text);
+}
+
+.table-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 16px 0;
+}
+
+.filter {
+  width: 180px;
+}
+
+.pages {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px;
+}
+
+/* the three cards stay side by side on a phone */
+@media (max-width: 700px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .card {
+    gap: 6px;
+    padding: 12px;
+  }
+
+  .left {
+    display: block;
+    font-size: 28px;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

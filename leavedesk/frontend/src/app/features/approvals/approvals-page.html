@@ -1,0 +1,58 @@
+<main class="page">
+  <div class="page-title">
+    <div>
+      <h1>Approvals</h1>
+      <p>Requests from your team that need an answer.</p>
+    </div>
+  </div>
+
+  <div class="panel-box table-box">
+    @if (store.state() === 'success' && store.requests().length > 0) {
+      <table mat-table [dataSource]="store.requests()" aria-label="Pending requests">
+        <ng-container matColumnDef="employee">
+          <th mat-header-cell *matHeaderCellDef>Employee</th>
+          <td mat-cell data-label="Employee" *matCellDef="let row">{{ row.employee_name }}</td>
+        </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell data-label="Type" *matCellDef="let row">{{ row.leave_type | titlecase }}</td>
+        </ng-container>
+        <ng-container matColumnDef="dates">
+          <th mat-header-cell *matHeaderCellDef>Dates</th>
+          <td mat-cell data-label="Dates" *matCellDef="let row">
+            {{ row | leaveDates }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="days">
+          <th mat-header-cell *matHeaderCellDef>Days</th>
+          <td mat-cell data-label="Days" *matCellDef="let row">{{ row.days }}</td>
+        </ng-container>
+        <ng-container matColumnDef="reason">
+          <th mat-header-cell *matHeaderCellDef>Reason</th>
+          <td mat-cell data-label="Reason" *matCellDef="let row">{{ row.reason }}</td>
+        </ng-container>
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell data-label="Action" *matCellDef="let row">
+            <div class="buttons">
+              <button mat-flat-button type="button" (click)="decide('Approve', row)">
+                Approve
+              </button>
+              <button mat-stroked-button type="button" (click)="decide('Reject', row)">
+                Reject
+              </button>
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    }
+    <app-list-state
+      [state]="store.state()"
+      [empty]="store.requests().length === 0"
+      emptyText="Nothing is waiting for you"
+      (retry)="store.load()"
+    />
+  </div>
+</main>
