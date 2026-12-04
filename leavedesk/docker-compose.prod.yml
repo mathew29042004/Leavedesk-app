@@ -1,0 +1,37 @@
+# The live server: Caddy in front gets an HTTPS certificate by itself.
+# docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# See DEPLOY.md.
+services:
+  db:
+    ports: !reset []
+    restart: unless-stopped
+
+  api:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      LEAVEDESK_ENVIRONMENT: ${LEAVEDESK_ENVIRONMENT:-demo}
+      # the API is behind /api here, so Swagger asks for /api/openapi.json
+      UVICORN_ROOT_PATH: /api
+
+  web:
+    ports: !reset []
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      LEAVEDESK_DOMAIN: ${LEAVEDESK_DOMAIN:?set it in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on:
+      - web
+
+volumes:
+  caddydata:

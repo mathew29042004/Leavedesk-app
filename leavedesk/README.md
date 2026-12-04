@@ -10,6 +10,7 @@ Python, FastAPI, PostgreSQL and Angular.
 | [SCHEMA.md](SCHEMA.md), [PERF.md](PERF.md) | database and query plans (Day 3) |
 | [UI_SPEC.md](UI_SPEC.md) | screens (Day 4) |
 | [AI_NOTES.md](AI_NOTES.md) | AI usage log |
+| [DEPLOY.md](DEPLOY.md) | put it online with HTTPS |
 
 ## Run everything
 
@@ -19,10 +20,24 @@ You need Docker Desktop.
 2. `docker compose up --build`
 3. Open http://localhost:8080 (Swagger is at http://localhost:8000/docs).
 
-Demo users: `divya@example.com`, `joel@example.com` (manager Latha), `farah@example.com` (manager Arun),
-`latha@example.com`, `arun@example.com`. The password is `LEAVEDESK_DEMO_PASSWORD` from `.env`.
+Demo users, all `firstname@example.com` with the password `LEAVEDESK_DEMO_PASSWORD` from `.env`:
+
+| Department (people who must be at work) | Manager | Team |
+|---|---|---|
+| Engineering (2) | latha | divya, joel |
+| Finance (1) | arun | farah |
+| Human Resources (2) | meera | nikhil, priya, sana |
+| Sales (3) | vikram | ananya, rohan, kavya, imran |
+
+New demo people are added at the next start, even to an existing database.
 
 If you change the database passwords later, run `docker compose down -v` first. It deletes the data.
+
+## Team cover
+
+Each department says how many people must be at work every working day (Engineering 2 of 3, Finance 1 of 2 in
+the demo). The Apply page warns when the chosen dates would leave too few, and approving is refused. Two managers
+approving at the same moment cannot both take the last place: the database locks the department row.
 
 ## Holidays
 

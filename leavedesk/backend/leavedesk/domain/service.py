@@ -6,7 +6,8 @@ from decimal import Decimal
 from pydantic import ValidationError
 
 from leavedesk.domain.audit import audit
-from leavedesk.domain.dates import leave_days
+from leavedesk.domain.cover import day_amount
+from leavedesk.domain.dates import leave_days, working_dates
 from leavedesk.domain.exceptions import (
     InvalidLeaveRequestError,
     InvalidTransitionError,
@@ -87,18 +88,32 @@ class LeaveService:
         return request
 
     def count_days(self, start_date: date, end_date: date, day_part: DayPart) -> Decimal:
+        half_day = day_part != DayPart.FULL
+        return leave_days(start_date, end_date, half_day, self._holidays(start_date, end_date))
+
+    def short_days(
+        self, employee_id: int, start_date: date, end_date: date, day_part: DayPart
+    ) -> list[date]:
+        """Days on which this leave would leave the department too short. Only a warning."""
+        days = working_dates(start_date, end_date, self._holidays(start_date, end_date))
+        cover = self.repository.get_cover(employee_id, start_date, end_date)
+        return cover.short_days(days, day_amount(day_part))
+
+    def _holidays(self, start_date, end_date):
         # a request stays in one year, so this never counts more than 366 dates
         if end_date < start_date or start_date.year != end_date.year:
             raise InvalidLeaveRequestError("the dates are not valid")
-        holidays = set()
-        for holiday in self.repository.get_holidays(start_date, end_date):
-            holidays.add(holiday.day)
-        half_day = day_part != DayPart.FULL
-        return leave_days(start_date, end_date, half_day, holidays)
+        return {holiday.day for holiday in self.repository.get_holidays(start_date, end_date)}
 
     @audit
     def approve(self, request_id: int, manager_id: int, version: int | None = None) -> LeaveRequest:
         request = self._request_to_decide(request_id, manager_id, version)
+        # lock the department first, then the balance: always the same order, so no deadlock
+        start, end = request.start_date, request.end_date
+        cover = self.repository.get_cover(request.employee_id, start, end, for_update=True)
+        cover.check(
+            working_dates(start, end, self._holidays(start, end)), day_amount(request.day_part)
+        )
         balance = self.repository.get_balance(
             request.employee_id, request.leave_type, request.start_date.year, for_update=True
         )

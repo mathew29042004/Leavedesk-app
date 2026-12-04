@@ -9,7 +9,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api-error';
-import { LeaveRequest } from '../../core/models';
+import { Balance, LeaveRequest } from '../../core/models';
 import { saveCalendarFile } from '../../shared/calendar-file';
 import { DecisionData, DecisionDialog } from '../../shared/decision-dialog';
 import { HistoryDialog } from '../../shared/history-dialog';
@@ -45,6 +45,10 @@ export class MyLeavePage implements OnInit {
   private snackBar = inject(MatSnackBar);
   store = inject(LeaveStore);
   columns = ['type', 'dates', 'days', 'reason', 'status', 'action'];
+
+  percentLeft(balance: Balance): number {
+    return balance.entitled ? Math.round((balance.remaining / balance.entitled) * 100) : 0;
+  }
 
   constructor() {
     // a request was approved or rejected while this page is open

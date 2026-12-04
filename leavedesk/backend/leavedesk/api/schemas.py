@@ -73,6 +73,10 @@ class DaysOut(BaseModel):
     days: float
 
 
+class CoverOut(BaseModel):
+    short_days: list[date]
+
+
 class ClashOut(BaseModel):
     employee_name: str
     start_date: date

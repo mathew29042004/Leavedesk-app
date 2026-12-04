@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import date
 
+from leavedesk.domain.cover import TeamCover
 from leavedesk.domain.dates import overlaps
 from leavedesk.domain.models import (
     Employee,
@@ -44,6 +45,12 @@ class LeaveRepository(ABC):
     @abstractmethod
     def save_balance(self, balance: LeaveBalance, request: LeaveRequest) -> None: ...
 
+    @abstractmethod
+    def get_cover(
+        self, employee_id: int, start: date, end: date, for_update: bool = False
+    ) -> TeamCover:
+        """Approved leave of the others in the department. for_update: one approval at a time."""
+
 
 class InMemoryRepository(LeaveRepository):
     """Used by the demo and the domain tests."""
@@ -54,6 +61,8 @@ class InMemoryRepository(LeaveRepository):
         self.balances: dict[tuple, LeaveBalance] = {}
         self.notifications: list[Notification] = []
         self.holidays: list[Holiday] = []
+        # department name -> people who must be at work
+        self.min_present: dict[str, int] = {}
 
     def get_employee(self, employee_id):
         return self.employees.get(employee_id)
@@ -92,6 +101,16 @@ class InMemoryRepository(LeaveRepository):
 
     def save_balance(self, balance, request):
         self.balances[(balance.employee_id, balance.leave_type, balance.year)] = balance
+
+    def get_cover(self, employee_id, start, end, for_update=False):
+        department = self.employees[employee_id].department
+        members = [e.id for e in self.employees.values() if e.department == department]
+        cover = TeamCover(department, len(members), self.min_present.get(department, 0))
+        for request in self.requests.values():
+            others = request.employee_id in members and request.employee_id != employee_id
+            if others and request.status == LeaveStatus.APPROVED:
+                cover.add_leave(request, start, end)
+        return cover
 
     def add_notification(self, notification):
         notification = notification.model_copy()

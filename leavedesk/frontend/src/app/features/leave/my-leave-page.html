@@ -16,17 +16,28 @@
   <section aria-label="Leave balance">
     <div class="cards">
       @for (balance of store.balances(); track balance.leave_type) {
-        <div class="panel-box card" [attr.data-type]="balance.leave_type">
-          <span>{{ balance.leave_type | titlecase }}</span>
-          <div class="days">
-            <strong class="left">{{ balance.remaining }}</strong> days left
+        <div
+          class="panel-box card lift"
+          [attr.data-type]="balance.leave_type"
+          [style.--fill]="percentLeft(balance)"
+        >
+          <div class="card-text">
+            <span>{{ balance.leave_type | titlecase }}</span>
+            <div class="days">
+              <strong class="left">{{ balance.remaining }}</strong> days left
+            </div>
+            <small>{{ balance.used }} used of {{ balance.entitled }}</small>
           </div>
-          <progress
-            [value]="balance.remaining"
-            [max]="balance.entitled"
+          <div
+            class="ring"
+            role="progressbar"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="balance.entitled"
+            [attr.aria-valuenow]="balance.remaining"
             [attr.aria-label]="(balance.leave_type | titlecase) + ' leave left'"
-          ></progress>
-          <small>{{ balance.used }} used of {{ balance.entitled }}</small>
+          >
+            <span>{{ percentLeft(balance) }}%</span>
+          </div>
         </div>
       }
     </div>

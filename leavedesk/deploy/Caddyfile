@@ -1,0 +1,12 @@
+# Caddy asks Let's Encrypt for a certificate for the domain and renews it by itself.
+# Plain http is sent to https.
+{$LEAVEDESK_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# the web container serves the app and passes /api to FastAPI;
+	# Caddy sends each live notification event on at once
+	reverse_proxy web:8080
+}

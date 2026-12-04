@@ -25,21 +25,43 @@ nav {
 }
 
 .tab {
+  position: relative;
   display: flex;
   align-items: center;
   padding: 12px 16px;
-  border-bottom: 3px solid transparent;
   color: white;
   text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+/* the line under a tab grows from the middle */
+.tab::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--marigold);
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
 }
 
 .tab:hover {
   background: var(--brand-dark);
 }
 
+.tab:hover::after {
+  transform: scaleX(0.4);
+}
+
 .active {
-  border-bottom-color: var(--marigold);
   font-weight: bold;
+}
+
+.tab.active::after {
+  transform: scaleX(1);
 }
 
 .right {
@@ -69,6 +91,23 @@ nav {
   color: white;
   font-size: 20px;
   cursor: pointer;
+}
+
+.theme,
+.log-out {
+  transition:
+    background-color 0.15s ease,
+    transform 0.3s ease;
+}
+
+.theme:hover {
+  background: var(--brand-dark);
+  transform: rotate(-20deg);
+}
+
+.log-out:hover {
+  background: white;
+  color: var(--brand);
 }
 
 .theme:hover,

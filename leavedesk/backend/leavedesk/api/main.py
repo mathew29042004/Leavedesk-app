@@ -33,8 +33,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(message)s")
 
-    is_dev = settings.environment == "dev"
-    docs_url = "/docs" if is_dev else None
+    # "demo" is a public server with the demo people, for example for a portfolio link
+    is_demo = settings.environment in ("dev", "demo")
+    docs_url = "/docs" if is_demo else None
     app = FastAPI(title="LeaveDesk API", docs_url=docs_url, redoc_url=None, lifespan=lifespan)
 
     database_url = settings.database_url.get_secret_value()
@@ -47,7 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.listener = Listener(database_url, app.state.broker)
 
     with app.state.sessions.begin() as session:
-        if is_dev:
+        if is_demo:
             seed_demo(session, settings.tenant_name, settings.demo_password.get_secret_value())
         app.state.tenant_id = find_tenant_id(session, settings.tenant_name)
 

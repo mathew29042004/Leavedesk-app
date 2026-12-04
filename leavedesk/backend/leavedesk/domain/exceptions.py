@@ -18,6 +18,10 @@ class OverlappingLeaveError(LeaveDeskError):
     pass
 
 
+class TeamTooShortError(LeaveDeskError):
+    """Approving would leave too few people of the department at work."""
+
+
 class InvalidTransitionError(LeaveDeskError):
     pass
 

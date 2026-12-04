@@ -9,6 +9,7 @@ This document covers Capstone 1 (the leave rules). The API is in `API_SPEC.md`, 
 | Entity | Fields |
 |---|---|
 | Employee | id, name, email, department, manager id |
+| Department | name, people who must be at work on every working day (`min_present`) |
 | Manager | an Employee who can approve or reject the leave of their own team |
 | LeaveType | ANNUAL, SICK, CASUAL |
 | LeaveRequest | id, employee, leave type, start date, end date, day part (FULL, MORNING, AFTERNOON), reason, days, status, decided by, decision note, version |
@@ -93,6 +94,14 @@ A request starts as PENDING and can move once, to APPROVED, REJECTED or CANCELLE
   they see each step in order with who did it and when.
 - Given anyone else, when they ask for the history, then the request looks missing.
 
+**FR-15 Team cover**
+- Given Engineering has 3 people and needs 2 at work, and Joel's leave on 10 June is approved, when Latha
+  approves Divya's leave on 10 June, then it is refused with `TeamTooShortError` and the request stays pending.
+- Given two managers approve leave in one department at the same moment, then the rule still holds: only
+  what fits is approved.
+- Given dates on which the department would be short, when the employee picks them, then a warning shows
+  before submitting. It is only a warning; the manager decides.
+
 ## 3. Edge cases and validation rules
 
 | # | Case | Result |
@@ -108,6 +117,8 @@ A request starts as PENDING and can move once, to APPROVED, REJECTED or CANCELLE
 | E9 | Only holidays, or a half day on a holiday | `InvalidLeaveRequestError` |
 | E10 | Employee without a manager | `InvalidLeaveRequestError` |
 | E11 | Dates after the end of next year | `InvalidLeaveRequestError` |
+| E12 | Approving would leave fewer than `min_present` people of the department at work on a working day | `TeamTooShortError` |
+| E13 | The person's own approved leave on those dates | not counted against them |
 
 Holidays were added after the capstone brief. They are saved once a year with `import_holidays`. Changing the
 list later does not change requests that already exist.
@@ -128,6 +139,7 @@ list later does not change requests that already exist.
 | Apply, approve, reject, cancel | FR-1 to FR-8, E3, E4, E7, E8, E10, E11 | `domain/service.py` |
 | Notifiers | FR-9 | `domain/notifications.py` |
 | Audit and timer | FR-10 | `domain/audit.py` |
+| Team cover | FR-15, E12, E13 | `domain/cover.py`, `db/repository.py` (`get_cover`) |
 | Demo | all | `demo.py` |
 
 ## 5. Changes
@@ -139,3 +151,4 @@ list later does not change requests that already exist.
 | After Day 4 | Reason 3 to 200 characters; team clash warning; days preview |
 | After Day 4 | Long weekend finder; team calendar |
 | After Day 4 | Request history |
+| Later | Team cover rule (FR-15); more demo people in Human Resources and Sales |

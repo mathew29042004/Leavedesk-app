@@ -76,6 +76,7 @@ Every list has a loading, an empty and an error state (with Try again). Buttons 
 | U23 | History chosen | steps with who and when | Vitest, Playwright |
 | U24 | Add to calendar chosen on approved leave | a calendar file with the dates is saved | Vitest, Playwright |
 | U25 | Dark mode switched on, page opened again | dark colours, choice kept | Vitest |
+| U26 | Dates chosen on Apply and the team would be short | warning with the dates, can still submit | Vitest |
 
 ## Changes
 
@@ -86,6 +87,8 @@ Every list has a loading, an empty and an error state (with Try again). Buttons 
 | After Day 4 | Back in a dialog did the action; fixed, and the test now waits (U16) |
 | After Day 4 | Long weekends on Apply, team calendar for managers (U19 to U21) |
 | After Day 4 | Coming up, request history, calendar file and dark mode (U22 to U25) |
+| Later | Team cover warning on Apply (U26) |
+| Later | Motion: pages rise in, route changes fade, balance rings fill, cards lift, buttons press, pending dot breathes. All off when the system asks for less motion |
 
 ## Folders
 

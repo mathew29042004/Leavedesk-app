@@ -65,6 +65,11 @@ export class LeaveApi {
     return this.http.get<{ days: number }>('/api/leave-days', { params });
   }
 
+  cover(start_date: string, end_date: string, day_part: DayPart) {
+    const params = { start_date, end_date, day_part };
+    return this.http.get<{ short_days: string[] }>('/api/leave-cover', { params });
+  }
+
   history(id: number) {
     return this.http.get<HistoryStep[]>(`${URL}/${id}/history`);
   }

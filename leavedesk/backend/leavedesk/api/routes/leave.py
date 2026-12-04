@@ -9,6 +9,7 @@ from leavedesk.api.schemas import (
     ApproveIn,
     BalanceOut,
     ClashOut,
+    CoverOut,
     DaysOut,
     EmployeeOut,
     LeaveIn,
@@ -82,6 +83,17 @@ def preview_days(
     day_part: DayPart = DayPart.FULL,
 ) -> DaysOut:
     return DaysOut(days=service.count_days(start_date, end_date, day_part))
+
+
+@router.get("/leave-cover")
+def check_cover(
+    start_date: date,
+    end_date: date,
+    user: CurrentUser,
+    service: Service,
+    day_part: DayPart = DayPart.FULL,
+) -> CoverOut:
+    return CoverOut(short_days=service.short_days(user.id, start_date, end_date, day_part))
 
 
 @router.post("/leave-requests", status_code=201)

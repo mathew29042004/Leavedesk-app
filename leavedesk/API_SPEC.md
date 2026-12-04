@@ -13,6 +13,7 @@ Base URL `http://localhost:8000`. Swagger is at `/docs`. All routes except login
 | GET | /employees | Manager | query: search | 200 list, at most 20 | 401, 403, 422 |
 | GET | /holidays | Signed in | - | 200 list of day and name, until the end of next year | 401 |
 | GET | /leave-days | Signed in | query: start_date, end_date, day_part | 200 number of working days | 401, 422 |
+| GET | /leave-cover | Signed in | query: start_date, end_date, day_part | 200 `short_days`: dates on which the department would be short | 401, 422 |
 | GET | /long-weekends | Signed in | - | 200 list of suggestions, until the end of next year | 401 |
 | GET | /team-calendar | Manager | query: month, for example 2026-12 | 200 holidays and approved leave of the team | 401, 403, 422 |
 | POST | /leave-requests | Employee | leave_type, start_date, end_date, day_part, reason. Optional `Idempotency-Key` header | 201 request | 401, 409, 422 |
@@ -38,6 +39,8 @@ Notes
 - A request that exists but belongs to another team is 404, so ids cannot be guessed.
 - The same `Idempotency-Key` from the same person returns the first request again.
 - Five wrong passwords lock the account for 10 minutes. The answer is the same 401 (added on Day 3).
+- Each department has `min_present`, the people who must be at work on every working day. Approving is
+  refused with 409 TEAM_TOO_SHORT when it would leave fewer. The person's own leave is not counted.
 - The stream also accepts the token in the query because the browser's EventSource cannot send headers.
 
 ## Schemas
@@ -65,7 +68,7 @@ Every error has the same shape:
 | 403 | NOT_ALLOWED |
 | 404 | NOT_FOUND |
 | 405 | METHOD_NOT_ALLOWED |
-| 409 | OVERLAPPING_LEAVE, INVALID_TRANSITION, STALE_REQUEST, BALANCE_TOO_LOW (on approve) |
+| 409 | OVERLAPPING_LEAVE, INVALID_TRANSITION, STALE_REQUEST, BALANCE_TOO_LOW and TEAM_TOO_SHORT (on approve) |
 | 422 | VALIDATION_ERROR, INVALID_REQUEST, POLICY_VIOLATION, INSUFFICIENT_BALANCE |
 | 500 | SERVER_ERROR |
 | 503 | TRY_AGAIN (database lock or timeout) |
@@ -108,6 +111,8 @@ Every error has the same shape:
 | A32 | Team calendar: approved / pending or another team | listed without type and reason / not listed | `test_calendar_shows_approved_leave_and_holidays`, `test_calendar_leaves_out_other_teams` |
 | A33 | Team calendar: employee / bad month | 403 / 422 | `test_calendar_is_only_for_managers`, `test_calendar_refuses_a_bad_month` |
 | A34 | History: owner and manager / others / missing | steps in order / 404 / 404 | `test_history_lists_each_step`, `test_history_is_private` |
+| A35 | Approve when the department would be too short / at the same moment | 409 TEAM_TOO_SHORT / only one approved | `test_approve_refuses_when_the_team_would_be_too_short`, `test_parallel_approvals_keep_the_team_cover` |
+| A36 | Cover check before applying | short dates listed | `test_cover_warns_before_applying` |
 
 ## Plan
 
@@ -116,7 +121,7 @@ Every error has the same shape:
 3. Login and balance
 4. Leave request endpoints
 5. Notification endpoints and stream
-6. Tests for A1 to A34
+6. Tests for A1 to A36
 7. Dockerfile and compose
 
 ## Changes
@@ -130,3 +135,4 @@ Every error has the same shape:
 | After Day 4 | Team clash warning and days preview (A29, A30) |
 | After Day 4 | Long weekend finder and team calendar (A31 to A33) |
 | After Day 4 | Request history (A34) |
+| After Day 4 | Team cover rule, `GET /leave-cover` (A35, A36) |

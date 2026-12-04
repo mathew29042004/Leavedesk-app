@@ -37,6 +37,33 @@
   background: var(--teal-light);
 }
 
+/* the number jumps a little each time it changes (@for makes a new element) */
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    display: inline-block;
+    animation: pop 0.35s ease-out;
+  }
+
+  .warn-text {
+    animation: rise 0.3s ease-out both;
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+.warn-text {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--marigold);
+  border-radius: 8px;
+  background: var(--warm);
+  color: var(--warm-text);
+}
+
 .holidays small {
   color: var(--grey-text);
 }

@@ -9,6 +9,7 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from leavedesk.db import models as db
 from leavedesk.db.cursors import read_notification_cursor, read_request_cursor
+from leavedesk.domain.cover import TeamCover
 from leavedesk.domain.exceptions import OverlappingLeaveError, StaleRequestError
 from leavedesk.domain.models import (
     Employee,
@@ -183,6 +184,26 @@ class SqlRepository(LeaveRepository):
         )
         rows = self.session.scalars(query.order_by(db.LeaveRequest.start_date))
         return [to_request(row) for row in rows]
+
+    def get_cover(self, employee_id, start, end, for_update=False):
+        department_id = select(db.Employee.department_id).where(
+            db.Employee.tenant_id == self.tenant_id, db.Employee.id == employee_id
+        )
+        query = select(db.Department).where(db.Department.id == department_id.scalar_subquery())
+        if for_update:
+            # a second approval in this department waits here until the first one commits,
+            # then reads the leave again, so two approvals can never both take the last place
+            query = query.with_for_update().execution_options(populate_existing=True)
+        department = self.session.scalar(query)
+        members = self.session.scalars(
+            select(db.Employee.id).where(db.Employee.department_id == department.id)
+        ).all()
+        cover = TeamCover(department.name, len(members), department.min_present)
+        # the employee's own leave is the one being checked, so only the others count
+        others = [member for member in members if member != employee_id]
+        for request in self.approved_between(others, start, end):
+            cover.add_leave(request, start, end)
+        return cover
 
     def get_history(self, request_id):
         query = (

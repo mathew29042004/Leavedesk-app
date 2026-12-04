@@ -19,13 +19,14 @@ from leavedesk.domain.exceptions import (
     LeaveDeskError,
     OverlappingLeaveError,
     StaleRequestError,
+    TeamTooShortError,
 )
 from leavedesk.domain.models import LeaveType
 from leavedesk.domain.notifications import EmailNotifier, Notifier
 from leavedesk.domain.policies import all_policies
 from leavedesk.domain.service import LeaveService
 
-LATHA, ARUN, DIVYA = 1, 2, 3
+LATHA, ARUN, DIVYA, JOEL = 1, 2, 3, 4
 ANNUAL = LeaveType.ANNUAL
 
 
@@ -34,10 +35,10 @@ def make_service(session, tenant_id):
     return LeaveService(repo, all_policies(), repo.add_to_outbox, lambda: date(2026, 6, 1))
 
 
-def apply(sessions, tenant_id, start, end=None):
+def apply(sessions, tenant_id, start, end=None, employee_id=DIVYA):
     with sessions.begin() as session:
         service = make_service(session, tenant_id)
-        return service.apply(DIVYA, ANNUAL, start, end or start, "Family function").id
+        return service.apply(employee_id, ANNUAL, start, end or start, "Family function").id
 
 
 def add_row(sessions, tenant_id, **changes):
@@ -176,6 +177,17 @@ def test_same_request_approved_twice_at_once(sessions, tenant_id):
     assert set(results) == {"approved", StaleRequestError}
     with sessions() as session:
         assert session.scalar(select(db.LeaveBalance.used)) == 1
+
+
+def test_parallel_approvals_keep_the_team_cover(sessions, tenant_id):
+    # Engineering has 3 people and needs 2 at work: only one of the two may be away
+    divya = apply(sessions, tenant_id, date(2026, 6, 10))
+    joel = apply(sessions, tenant_id, date(2026, 6, 10), employee_id=JOEL)
+    results = approve_together(sessions, tenant_id, [divya, joel])
+    assert sorted(results, key=str) == sorted(["approved", TeamTooShortError], key=str)
+    with sessions() as session:
+        approved = select(func.count()).where(db.LeaveRequest.status == "APPROVED")
+        assert session.scalar(approved) == 1
 
 
 def test_parallel_apply_for_the_same_dates(sessions, tenant_id):
@@ -325,3 +337,23 @@ def test_lock_timeout_stops_waiting(sessions, tenant_id):
         with pytest.raises(OperationalError), sessions.begin() as session:
             SqlRepository(session, tenant_id).get_balance(DIVYA, ANNUAL, 2026, for_update=True)
         assert time.perf_counter() - start < 5
+
+
+def test_seed_adds_only_missing_people(sessions, tenant_id, migrator_engine):
+    from leavedesk.seed import DEMO_PEOPLE, seed_demo
+
+    # an older database: the last demo person is not there yet (the app role cannot delete)
+    with migrator_engine.begin() as connection:
+        name = {"name": DEMO_PEOPLE[-1][0]}
+        query = "SELECT id FROM employees WHERE name = :name"
+        connection.execute(text(f"DELETE FROM users WHERE employee_id = ({query})"), name)
+        connection.execute(text("DELETE FROM employees WHERE name = :name"), name)
+    with sessions.begin() as session:
+        seed_demo(session, "Demo company", "test-password")
+        seed_demo(session, "Demo company", "test-password")
+    with sessions() as session:
+        assert session.scalar(select(func.count()).select_from(db.Employee)) == len(DEMO_PEOPLE)
+        assert session.scalar(select(func.count()).select_from(db.User)) == len(DEMO_PEOPLE)
+        manager = session.scalar(select(db.Employee).where(db.Employee.name == "Vikram Singh"))
+        imran = session.scalar(select(db.Employee).where(db.Employee.name == "Imran Ali"))
+        assert imran.manager_id == manager.id

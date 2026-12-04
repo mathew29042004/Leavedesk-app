@@ -8,7 +8,7 @@ PostgreSQL 17, SQLAlchemy 2 models in `backend/leavedesk/db/models.py`, changes 
 | Table | What it holds | Important rules |
 |---|---|---|
 | tenants | companies | unique name |
-| departments | departments of a tenant | unique name per tenant |
+| departments | departments of a tenant, `min_present` people must be at work each day | unique name per tenant, min_present >= 0 |
 | employees | people, with their manager | unique email per tenant |
 | users | login accounts, failed logins, lock time | one per employee, unique email per tenant |
 | leave_types | ANNUAL, SICK, CASUAL and days per year | unique code per tenant |
@@ -55,10 +55,16 @@ it is approved.
 One transaction, in `LeaveService.approve`:
 
 1. read the request
-2. lock the balance row (`SELECT ... FOR UPDATE`)
-3. check and change the balance, add a ledger row
-4. update the request (the version must be the same as in step 1, otherwise 409)
-5. add the audit row and the outbox rows
+2. lock the department row (`SELECT ... FOR UPDATE`), then count the approved leave of the others in the
+   department on each working day; refuse if fewer than `min_present` would be at work
+3. lock the balance row (`SELECT ... FOR UPDATE`)
+4. check and change the balance, add a ledger row
+5. update the request (the version must be the same as in step 1, otherwise 409)
+6. add the audit row and the outbox rows
+
+The department lock makes two approvals in one department wait for each other, so both cannot take the last
+place. The department is always locked before the balance, so two approvals never wait for each other in a
+circle (no deadlock).
 
 If any step fails, nothing is saved.
 
@@ -88,5 +94,6 @@ timeout is shorter than the statement timeout, so waiting for a lock gives its o
 | 0002 | Partial, composite and trigram indexes, measured in `PERF.md` (Day 3) |
 | 0003 | `holidays` table, read only for the API (after Day 4) |
 | 0004 | Reason of 3 to 200 characters instead of 5 to 500 (after Day 4) |
+| 0005 | `departments.min_present`, the team cover rule; 2 for Engineering and 1 for Finance in the demo (new demo departments get theirs from the seed) |
 
 A change after a migration has run is a new numbered file, never an edit of an old one.

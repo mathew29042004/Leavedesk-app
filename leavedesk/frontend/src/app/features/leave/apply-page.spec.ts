@@ -56,6 +56,18 @@ describe('ApplyPage', () => {
     expect(await screen.findByText(/Working days used/)).toBeTruthy();
   });
 
+  it('warns when the team would be short of people', async () => {
+    await userEvent.type(screen.getByLabelText('Start date'), '2026-12-07');
+    await userEvent.type(screen.getByLabelText('End date'), '2026-12-08');
+    await waitFor(() =>
+      server
+        .expectOne((call) => call.url === '/api/leave-cover')
+        .flush({ short_days: ['2026-12-08'] }),
+    );
+    expect(await screen.findByText(/Your team would be short of people/)).toBeTruthy();
+    expect(screen.getByText('Tue 8 Dec')).toBeTruthy();
+  });
+
   it('refuses an end date before the start date', async () => {
     await fill('2026-12-08', '2026-12-07');
     expect(await screen.findByText('End date is before the start date')).toBeTruthy();

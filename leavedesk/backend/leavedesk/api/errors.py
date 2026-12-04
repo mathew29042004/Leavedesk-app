@@ -15,6 +15,7 @@ DOMAIN_ERRORS = {
     ex.NotAllowedError: (403, "NOT_ALLOWED"),
     ex.NotFoundError: (404, "NOT_FOUND"),
     ex.OverlappingLeaveError: (409, "OVERLAPPING_LEAVE"),
+    ex.TeamTooShortError: (409, "TEAM_TOO_SHORT"),
     ex.InvalidTransitionError: (409, "INVALID_TRANSITION"),
     ex.StaleRequestError: (409, "STALE_REQUEST"),
     ex.InvalidLeaveRequestError: (422, "INVALID_REQUEST"),

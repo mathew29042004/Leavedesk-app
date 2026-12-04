@@ -39,7 +39,17 @@
         <p class="error-text">These dates have no working days.</p>
       } @else if (days() !== null) {
         <p class="days-text">
-          Working days used: <strong>{{ days() }}</strong>
+          Working days used:
+          @for (count of [days()]; track count) {
+            <strong class="pop">{{ count }}</strong>
+          }
+        </p>
+      }
+
+      @if (shortDays().length > 0) {
+        <p class="warn-text" role="status">
+          Your team would be short of people on <strong>{{ shortList() }}</strong>. Your manager may
+          not be able to approve these dates.
         </p>
       }
 

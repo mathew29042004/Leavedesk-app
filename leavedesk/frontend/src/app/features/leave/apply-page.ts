@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe, formatDate } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -52,6 +52,15 @@ export class ApplyPage implements OnInit {
   sending = signal(false);
   serverError = signal('');
   days = signal<number | null>(null);
+  // days on which the team would have too few people at work
+  shortDays = signal<string[]>([]);
+  // for example "Wed 16 Dec, Thu 17 Dec and 2 more days"
+  shortList = computed(() => {
+    const days = this.shortDays();
+    const shown = days.slice(0, 3).map((day) => formatDate(day, 'EEE d MMM', 'en'));
+    const more = days.length - shown.length;
+    return shown.join(', ') + (more > 0 ? ` and ${more} more ${more === 1 ? 'day' : 'days'}` : '');
+  });
   holidays = signal<Holiday[]>([]);
   holidayState = signal<LoadState>('loading');
   longWeekends = signal<LongWeekend[]>([]);
@@ -80,6 +89,26 @@ export class ApplyPage implements OnInit {
         takeUntilDestroyed(),
       )
       .subscribe((days) => this.days.set(days));
+
+    this.form.valueChanges
+      .pipe(
+        debounceTime(300),
+        switchMap(() => this.previewCover()),
+        takeUntilDestroyed(),
+      )
+      .subscribe((days) => this.shortDays.set(days));
+  }
+
+  private previewCover(): Observable<string[]> {
+    const { start_date, end_date, day_part } = this.form.getRawValue();
+    if (!start_date || !end_date || this.form.hasError('dates')) {
+      return of([]);
+    }
+    return this.api.cover(start_date, end_date, day_part).pipe(
+      map((result) => result.short_days),
+      // only a warning, so a failed check shows nothing
+      catchError(() => of([])),
+    );
   }
 
   private previewDays(): Observable<number | null> {

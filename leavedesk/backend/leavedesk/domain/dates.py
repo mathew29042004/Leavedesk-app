@@ -6,14 +6,18 @@ def is_weekend(day: date) -> bool:
     return day.weekday() >= 5
 
 
-def working_days(start: date, end: date, holidays: set[date]) -> int:
-    count = 0
+def working_dates(start: date, end: date, holidays: set[date]) -> list[date]:
+    dates = []
     day = start
     while day <= end:
         if not is_weekend(day) and day not in holidays:
-            count += 1
+            dates.append(day)
         day += timedelta(days=1)
-    return count
+    return dates
+
+
+def working_days(start: date, end: date, holidays: set[date]) -> int:
+    return len(working_dates(start, end, holidays))
 
 
 def leave_days(start: date, end: date, half_day: bool, holidays: set[date]) -> Decimal:

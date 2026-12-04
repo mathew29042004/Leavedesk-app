@@ -6,6 +6,7 @@ process.loadEnvFile('../.env');
 export default defineConfig({
   testDir: 'e2e',
   workers: 1,
-  use: { baseURL: 'http://localhost:8080', trace: 'retain-on-failure' },
+  // E2E_BASE_URL when port 8080 is taken on this computer
+  use: { baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:8080', trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

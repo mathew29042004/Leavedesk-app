@@ -46,10 +46,15 @@ class Tenant(Base):
 
 class Department(Base):
     __tablename__ = "departments"
-    __table_args__ = (UniqueConstraint("tenant_id", "name"),)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "name"),
+        CheckConstraint("min_present >= 0", name="ck_departments_min_present"),
+    )
     id: Mapped[int] = primary_key()
     tenant_id: Mapped[int] = foreign_key("tenants.id", index=False)
     name: Mapped[str] = mapped_column(Text)
+    # people who must be at work on every working day
+    min_present: Mapped[int] = mapped_column(server_default=text("0"))
 
 
 class Employee(Base):
